@@ -1,6 +1,7 @@
 import pytest
 import allure
 
+from tests.conftest import *
 from helpers.stellarburgers_api import StellarBurgersAPI
 
 @allure.feature('Авторизация пользователя')
@@ -12,18 +13,17 @@ class TestUserLogin:
         'Проверяет успешную авторизацию зарегистрированного пользователя '
         'с корректными учётными данными'
     )
-    def test_login_success(self, api_client):
+    def test_login_success(self, api_client: StellarBurgersAPI):
         with allure.step('Создание тестового пользователя'):
-            registration_payload = {
-                "email": api_client.generate_random_email(),
-                "password": "strongpassword123",
-                "name": "TestUser"
+            login_payload = {
+                "email": registered_user["email"],
+                "password": "strongpassword123" # пароль из фикстуры
             }
-            api_client.create_user(registration_payload)
+        response = api_client.login_user(login_payload)
 
         with allure.step('Формирование данных для авторизации'):
             login_payload = {
-                "email": registration_payload['email'],
+                "email": login_payload['email'],
                 "password": "strongpassword123"
             }
 
@@ -42,13 +42,13 @@ class TestUserLogin:
             assert "user" in response_data
 
         with allure.step('Проверка корректности данных пользователя в ответе'):
-            assert response_data["user"]["email"] == registration_payload["email"]
+            assert response_data["user"]["email"] == login_payload["email"]
 
     @allure.title('Авторизация с некорректным email')
     @allure.description(
         'Проверяет ответ API при попытке авторизации с несуществующим email'
     )
-    def test_login_invalid_email(self, api_client):
+    def test_login_invalid_email(self, api_client: StellarBurgersAPI):
         with allure.step('Формирование данных с некорректным email'):
             login_payload = {
                 "email": "invalid-email@test.com",
@@ -72,7 +72,7 @@ class TestUserLogin:
         'Проверяет ответ API при попытке авторизации с неверным паролем '
         'для существующего пользователя'
     )
-    def test_login_invalid_password(self, api_client):
+    def test_login_invalid_password(self, api_client: StellarBurgersAPI):
         with allure.step('Создание тестового пользователя'):
             registration_payload = {
                 "email": api_client.generate_random_email(),
@@ -104,7 +104,7 @@ class TestUserLogin:
         'Проверяет ответ API при отправке запроса на авторизацию '
         'без обязательных полей (email или password)'
     )
-    def test_login_missing_fields(self, api_client):
+    def test_login_missing_fields(self, api_client: StellarBurgersAPI):
         with allure.step('Тест на отсутствие поля email'):
             response = api_client.login_user({"password": "password123"})
             assert response.status_code == 401, \
@@ -120,7 +120,7 @@ class TestUserLogin:
         'Проверяет ответ API при отправке запроса на авторизацию '
         'с пустыми значениями email и password'
     )
-    def test_login_empty_fields(self, api_client):
+    def test_login_empty_fields(self, api_client: StellarBurgersAPI):
         with allure.step('Отправка запроса с пустыми email и password'):
             response = api_client.login_user({"email": "", "password": ""})
 
@@ -133,7 +133,7 @@ class TestUserLogin:
         'Проверяет ответ API при отправке запроса на авторизацию '
         'с email в некорректном формате'
     )
-    def test_login_incorrect_format(self, api_client):
+    def test_login_incorrect_format(self, api_client: StellarBurgersAPI):
         with allure.step('Формирование данных с некорректным форматом email'):
             response = api_client.login_user({
                 "email": "invalid_email",

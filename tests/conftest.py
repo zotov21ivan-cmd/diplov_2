@@ -10,7 +10,7 @@ def api_client():
     client.teardown()
 
 @pytest.fixture
-def registered_user(api_client):
+def registered_user(api_client: StellarBurgersAPI):
     with allure.step('Создание тестового пользователя'):
         payload = {
             "email": api_client.generate_random_email(),
@@ -25,8 +25,13 @@ def registered_user(api_client):
             "password": "strongpassword123"
         })
         data = login_response.json()
-
-    return {
-        "token": data['accessToken'],
-        "email": payload['email']
+        token = data.get('accessToken') 
+    yield {
+        "token": token,
+        "email": payload['email'],
+        "password": payload['password']
     }
+    if token:
+        with allure.step('Удаление тестового пользователя в конце теста'):
+            api_client.delete_user(token)
+    
