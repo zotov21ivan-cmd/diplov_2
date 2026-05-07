@@ -34,4 +34,12 @@ def registered_user(api_client: StellarBurgersAPI):
     if token:
         with allure.step('Удаление тестового пользователя в конце теста'):
             api_client.delete_user(token)
-    
+            
+@pytest.fixture #фикстуры для удаление фсех пользователей
+def user_cleanup(api_client):
+    users_to_delete = []
+    yield users_to_delete 
+        
+    for token in users_to_delete:
+        with allure.step('Удаление тестового пользователя после теста'):
+            api_client.delete_user(token)
