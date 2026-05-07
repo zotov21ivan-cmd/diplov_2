@@ -31,13 +31,11 @@ class StellarBurgersAPI:
         url = ENDPOINTS["user"]
         return requests.get(url, headers=headers)
 
-    def delete_user(self, email):
-        url = ENDPOINTS["user"]
-        accessToken = self.tokens[email]['accessToken']
-        headers = {
-            "Authorization": accessToken
-        }
-        return requests.delete(url, headers=headers)
+    def delete_user(self, token): # переписал метод чтобы он удалял польователя по токену
+        url = f"{self.base_url}/api/auth/user" 
+        headers = {"Authorization": token} 
+        response = requests.delete(url, headers=headers)
+        return response
 
     def logout(self, refresh_token):
         url = ENDPOINTS["logout"]
