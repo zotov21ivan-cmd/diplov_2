@@ -63,3 +63,8 @@ class StellarBurgersAPI:
     def generate_random_name(self):
         letters = string.ascii_lowercase
         return ''.join(random.choice(letters) for i in range(8)).capitalize()
+    
+    def generate_random_password(length=8):
+        rawpass = string.ascii_letters + string.digits
+        password = ''.join(random.sample(rawpass, 8))
+        return password 
